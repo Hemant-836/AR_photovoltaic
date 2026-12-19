@@ -64,7 +64,7 @@ def calculator(request):
             # Very rough illustrative assumptions; actual sizing depends on site and tariff.
             monthly_units = bill / 10.0
             capacity = round(monthly_units / 90, 1)
-            capacity = max(0.5, capacity) if bill else 0
+            capacity = max(1, capacity) if bill else 0
             low = round(capacity * 35000)
             high = round(capacity * 95000)
             estimate = {"capacity": capacity, "low": low, "high": high}
