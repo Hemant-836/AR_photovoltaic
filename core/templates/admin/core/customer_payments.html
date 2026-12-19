@@ -1,0 +1,160 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<style>
+.cp-head { display:flex; flex-wrap:wrap; gap:24px; align-items:center; margin:10px 0 24px; }
+.cp-pie {
+    width:190px; height:190px; border-radius:50%;
+    background: conic-gradient(#198754 0% {{ paid_percent }}%, #dc3545 {{ paid_percent }}% 100%);
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+}
+.cp-pie-inner {
+    width:128px; height:128px; border-radius:50%; background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.08); text-align:center;
+}
+.cp-pie-inner small { color:#68766f; font-size:11px; }
+.cp-pie-inner strong { color:#14532d; font-size:19px; line-height:1.2; }
+.cp-legend { display:grid; gap:10px; min-width:230px; }
+.cp-legend div { padding:10px 14px; border-radius:6px; background:#f6f8f7; }
+.cp-legend span { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; }
+.cp-green { background:#198754; }
+.cp-red { background:#dc3545; }
+.cp-filters { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0; }
+.cp-filters a {
+    padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:700;
+    background:#e9ecef; color:#343a40;
+}
+.cp-filters a.active { background:#198754; color:#fff; }
+.cp-bar { background:#e9ecef; border-radius:6px; height:10px; min-width:90px; overflow:hidden; }
+.cp-bar > div { height:100%; background:#198754; }
+</style>
+
+<h1>Customer Payments</h1>
+
+<div class="cp-head">
+
+    <div class="cp-pie">
+        <div class="cp-pie-inner">
+            <small>Total</small>
+            <strong>₹{{ total_cost|floatformat:0 }}</strong>
+            <small>{{ paid_percent }}% paid</small>
+        </div>
+    </div>
+
+    <div class="cp-legend">
+        <div><span class="cp-green"></span>Total Project Cost: <strong>₹{{ total_cost|floatformat:2 }}</strong></div>
+        <div><span class="cp-green"></span>Mil Chuka (Received): <strong style="color:#198754;">₹{{ total_received|floatformat:2 }}</strong></div>
+        <div><span class="cp-red"></span>Bacha Hua (Balance): <strong style="color:#dc3545;">₹{{ total_balance|floatformat:2 }}</strong></div>
+    </div>
+
+    <div>
+        <a href="{% url 'admin:core_customerpayment_add' %}" class="button">+ Add Payment</a>
+    </div>
+
+</div>
+
+<div class="cp-filters">
+    <a href="?status=all" class="{% if status_filter == 'all' %}active{% endif %}">
+        Sab ({{ all_count }})
+    </a>
+    <a href="?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">
+        Bacha Hua ({{ pending_count }})
+    </a>
+    <a href="?status=complete" class="{% if status_filter == 'complete' %}active{% endif %}">
+        Complete ({{ complete_count }})
+    </a>
+</div>
+
+<h2>Customer-wise summary</h2>
+
+<table style="width:100%; border-collapse:collapse;" border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>ARP Number</th>
+            <th>Customer</th>
+            <th>Installments</th>
+            <th>Total</th>
+            <th>Received</th>
+            <th>Balance</th>
+            <th>Progress</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in customers %}
+        <tr>
+            <td>
+                <a href="{% url 'admin:core_quotation_change' row.quotation.pk %}">
+                    {{ row.quotation.reference }}
+                </a>
+            </td>
+            <td>{{ row.quotation.customer_name }} — {{ row.quotation.phone }}</td>
+            <td>{{ row.count }}</td>
+            <td>₹{{ row.quotation.project_cost|floatformat:2 }}</td>
+            <td style="color:#198754; font-weight:bold;">₹{{ row.received|floatformat:2 }}</td>
+            <td style="color:#dc3545; font-weight:bold;">₹{{ row.balance|floatformat:2 }}</td>
+            <td>
+                <div class="cp-bar"><div style="width:{{ row.percent }}%;"></div></div>
+                <small>{{ row.percent }}%</small>
+            </td>
+            <td>
+                {% if row.complete %}
+                    <span class="status-badge badge-approved">Complete ✅</span>
+                {% else %}
+                    <span class="status-badge badge-pending">Balance Pending</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8">Is filter me koi customer nahi hai.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 style="margin-top:28px;">All payment entries</h2>
+
+<table style="width:100%; border-collapse:collapse;" border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>ARP</th>
+            <th>Amount</th>
+            <th>Mode</th>
+            <th>Installment</th>
+            <th>Transaction ID</th>
+            <th>Received By</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for payment in payments %}
+        <tr>
+            <td>{{ payment.payment_date }}</td>
+            <td>{{ payment.quotation.customer_name }}</td>
+            <td>{{ payment.quotation.reference }}</td>
+            <td>₹{{ payment.amount|floatformat:2 }}</td>
+            <td>{{ payment.get_payment_mode_display }}</td>
+            <td>{{ payment.installment_no|default:"-" }}</td>
+            <td>{{ payment.transaction_id|default:"-" }}</td>
+            <td>{{ payment.received_by|default:"-" }}</td>
+            <td>{{ payment.remarks|default:"" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9">No payment entries yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'admin:core_quotation_changelist' %}" class="button" style="margin-top:20px;">
+    Back to Quotations
+</a>
+
+{% endblock %}

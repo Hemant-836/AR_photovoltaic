@@ -1,0 +1,246 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<style>
+.project-container {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.project-box {
+    padding: 15px;
+    background: #f5f7fa;
+    border-radius: 8px;
+}
+
+.project-box h3 {
+    color: #198754;
+}
+
+.report-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f5f7fa;
+    border-radius: 8px;
+}
+
+.status {
+    color: #198754;
+    font-weight: bold;
+}
+</style>
+
+<div class="project-container">
+
+    <h1>Project Management</h1>
+
+    <h2>{{ quotation.reference }}</h2>
+
+    <div class="project-grid">
+
+        <div class="project-box">
+            <h3>Customer</h3>
+            <p>{{ quotation.customer_name }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>Phone</h3>
+            <p>{{ quotation.phone }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>City</h3>
+            <p>{{ quotation.city }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>System Type</h3>
+            <p>{{ quotation.get_system_type_display }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>Capacity</h3>
+            <p>{{ quotation.capacity_kw }} kW</p>
+        </div>
+
+        <div class="project-box">
+            <h3>Project Cost</h3>
+            <p>₹ {{ quotation.project_cost|floatformat:2 }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>Approval</h3>
+            <p class="status">{{ quotation.get_approval_status_display }}</p>
+        </div>
+
+        <div class="project-box">
+            <h3>Project Status</h3>
+            <p>{{ quotation.project_status }}</p>
+        </div>
+
+    </div>
+
+    <div class="report-section">
+
+        <h2>💵 Customer Payment Status</h2>
+
+        <div class="project-grid">
+
+            <div class="project-box">
+                <h3>Total Project Cost</h3>
+                <p style="font-size:20px; font-weight:bold; color:#14532d;">
+                    ₹ {{ quotation.project_cost|floatformat:2 }}
+                </p>
+            </div>
+
+            <div class="project-box" style="border-left:4px solid #198754;">
+                <h3>Ab Tak Diya Hua (Paid)</h3>
+                <p style="font-size:20px; font-weight:bold; color:#198754;">
+                    ₹ {{ quotation.total_received|floatformat:2 }}
+                </p>
+                <small>{{ quotation.payment_count }} installment(s) me diya</small>
+            </div>
+
+            <div class="project-box" style="border-left:4px solid #dc3545;">
+                <h3>Bacha Hua (Balance)</h3>
+                <p style="font-size:20px; font-weight:bold; color:#dc3545;">
+                    ₹ {{ quotation.balance_amount|floatformat:2 }}
+                </p>
+                <small>
+                    {% if quotation.balance_amount > 0 %}
+                        Abhi baaki hai
+                    {% else %}
+                        Payment complete ✅
+                    {% endif %}
+                </small>
+            </div>
+
+        </div>
+
+        <div style="margin:18px 0;">
+            <div style="background:#e9ecef; border-radius:8px; height:16px; overflow:hidden;">
+                <div style="background:#198754; height:100%; width:{{ quotation.paid_percent }}%;"></div>
+            </div>
+            <small>{{ quotation.paid_percent }}% payment received</small>
+        </div>
+
+        <p>
+            <a href="{% url 'admin:core_customerpayment_add' %}?quotation={{ quotation.pk }}" class="button">
+                + Naya Payment Add Karein
+            </a>
+        </p>
+
+        <h3>Payment History</h3>
+
+        <table style="width:100%; border-collapse:collapse;" border="1" cellpadding="6">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Installment</th>
+                    <th>Transaction ID</th>
+                    <th>Received By</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in quotation.customer_payments.all %}
+                <tr>
+                    <td>{{ payment.payment_date }}</td>
+                    <td>₹{{ payment.amount|floatformat:2 }}</td>
+                    <td>{{ payment.get_payment_mode_display }}</td>
+                    <td>{{ payment.installment_no|default:"-" }}</td>
+                    <td>{{ payment.transaction_id|default:"-" }}</td>
+                    <td>{{ payment.received_by|default:"-" }}</td>
+                    <td>{{ payment.remarks|default:"" }}</td>
+                    <td>
+                        <a href="{% url 'admin:core_customerpayment_change' payment.pk %}?quotation={{ quotation.pk }}">
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">Abhi koi payment nahi mila.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="report-section">
+
+        <h2>Joint Inspection Report (JIR)</h2>
+
+        {% if quotation.inspection_report %}
+
+            <p>Inspection Date: {{ quotation.inspection_report.inspection_date }}</p>
+
+            <p>Inspector: {{ quotation.inspection_report.inspector_name }}</p>
+
+            <p>Remarks: {{ quotation.inspection_report.inspection_remarks }}</p>
+
+            <a href="{% url 'admin:core_jointinspectionreport_change' quotation.inspection_report.pk %}">
+                View JIR
+            </a>
+
+        {% else %}
+
+            <p>No Joint Inspection Report created yet.</p>
+
+            <a href="{% url 'admin:core_jointinspectionreport_add' %}?quotation={{ quotation.pk }}">
+                Create JIR
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="report-section">
+
+        <h2>Project Completion Report (PCR)</h2>
+
+        {% if quotation.completion_report %}
+
+            <p>Financial Year: {{ quotation.completion_report.financial_year }}</p>
+
+            <p>Installation Date: {{ quotation.completion_report.installation_date|default:"Not updated" }}</p>
+
+            <p>Commissioning Date: {{ quotation.completion_report.commissioning_date|default:"Not updated" }}</p>
+
+            <a href="{% url 'admin:core_projectcompletionreport_change' quotation.completion_report.pk %}">
+                View PCR
+            </a>
+
+        {% else %}
+
+            <p>No Project Completion Report created yet.</p>
+
+            <a href="{% url 'admin:core_projectcompletionreport_add' %}?quotation={{ quotation.pk }}">
+                Create PCR
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <br>
+
+    <a href="{% url 'admin:core_approved_projects' %}" class="button">
+        Back to Approved Projects
+    </a>
+
+</div>
+
+{% endblock %}

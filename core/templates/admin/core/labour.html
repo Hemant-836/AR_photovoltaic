@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<h1>Labour — Attendance & Payments</h1>
+
+<div class="dashboard-cards" style="margin-top:10px;">
+    <div class="dashboard-card">
+        <h3>Total Labour Cost</h3>
+        <p>Attendance ke hisaab se</p>
+        <strong style="font-size:20px; color:#14532d;">₹{{ total_cost|floatformat:2 }}</strong>
+    </div>
+    <div class="dashboard-card" style="border-left-color:#198754;">
+        <h3>Total Paid</h3>
+        <p>Labour ko diya gaya</p>
+        <strong style="font-size:20px; color:#198754;">₹{{ total_paid|floatformat:2 }}</strong>
+    </div>
+    <div class="dashboard-card" style="border-left-color:#dc3545;">
+        <h3>Balance</h3>
+        <p>Abhi dena baaki</p>
+        <strong style="font-size:20px; color:#dc3545;">₹{{ total_balance|floatformat:2 }}</strong>
+    </div>
+</div>
+
+<div style="margin:10px 0 20px; display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{% url 'admin:core_labourattendance_add' %}" class="button">+ Add Attendance</a>
+    <a href="{% url 'admin:core_labourpayment_add' %}" class="button">+ Add Labour Payment</a>
+    <a href="{% url 'admin:core_labourworker_changelist' %}" class="button">Manage Workers</a>
+</div>
+
+<h2>Attendance</h2>
+<table style="width:100%; border-collapse:collapse; margin-bottom:28px;" border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>ARP / Customer</th>
+            <th>Worker</th>
+            <th>Status</th>
+            <th>Cost</th>
+            <th>Remarks</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in attendance %}
+        <tr>
+            <td>{{ a.date }}</td>
+            <td>{{ a.quotation.reference }} — {{ a.quotation.customer_name }}</td>
+            <td>{{ a.worker.name }}</td>
+            <td>{{ a.get_attendance_display }}</td>
+            <td>₹{{ a.labour_cost|floatformat:2 }}</td>
+            <td>{{ a.remarks|default:"" }}</td>
+            <td>
+                <a href="{% url 'admin:core_labourattendance_change' a.pk %}">Edit</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Koi attendance record nahi.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Labour Payments</h2>
+<table style="width:100%; border-collapse:collapse;" border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>ARP / Customer</th>
+            <th>Worker</th>
+            <th>Amount</th>
+            <th>Mode</th>
+            <th>Transaction ID</th>
+            <th>Remarks</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payments %}
+        <tr>
+            <td>{{ p.payment_date }}</td>
+            <td>{{ p.quotation.reference }} — {{ p.quotation.customer_name }}</td>
+            <td>{{ p.worker.name }}</td>
+            <td>₹{{ p.amount|floatformat:2 }}</td>
+            <td>{{ p.get_payment_mode_display }}</td>
+            <td>{{ p.transaction_id|default:"-" }}</td>
+            <td>{{ p.remarks|default:"" }}</td>
+            <td>
+                <a href="{% url 'admin:core_labourpayment_change' p.pk %}">Edit</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8">Koi labour payment record nahi.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

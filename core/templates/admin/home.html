@@ -1,0 +1,92 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{# URLs are resolved with `as var` so a missing route never raises
+   NoReverseMatch and turns the whole admin index into a 500. #}
+{% url 'admin:core_enquiry_changelist' as enquiry_url %}
+{% url 'admin:core_quotation_add' as quotation_add_url %}
+{% url 'admin:core_approved_projects' as approved_url %}
+{% url 'admin:core_financial_summary' as financial_url %}
+{% url 'admin:core_projectmaterial_changelist' as material_url %}
+{% url 'admin:core_labourworker_changelist' as labour_url %}
+{% url 'admin:core_product_changelist' as product_url %}
+{% url 'admin:core_customer_payments' as customer_payments_url %}
+
+{% block content %}
+
+<div style="padding:22px; background:#f0fdf4; border-radius:12px; margin-bottom:8px;">
+    <h1 style="color:#14532d; margin:0 0 6px;">
+        AR PHOTOVOLTAIC BUSINESS DASHBOARD
+    </h1>
+    <p style="margin:0; color:#68766f;">
+        Quick actions ke saath aapka poora project management yahin se chalayein.
+    </p>
+</div>
+
+<div class="dashboard-cards">
+
+    {% if enquiry_url %}
+    <div class="dashboard-card">
+        <h3>📥 New Enquiry</h3>
+        <p>Customer enquiry receive karke quotation banana shuru karein.</p>
+        <a href="{{ enquiry_url }}">View Enquiries</a>
+    </div>
+    {% endif %}
+
+    {% if quotation_add_url %}
+    <div class="dashboard-card">
+        <h3>📄 New Quotation</h3>
+        <p>Naya proposal banayein aur PDF generate karein.</p>
+        <a href="{{ quotation_add_url }}">Create Quotation</a>
+    </div>
+    {% endif %}
+
+    {% if approved_url %}
+    <div class="dashboard-card">
+        <h3>✅ Approved Projects</h3>
+        <p>Approve projects, material status aur progress dekhein.</p>
+        <a href="{{ approved_url }}">Open Projects</a>
+    </div>
+    {% endif %}
+
+    {% if financial_url %}
+    <div class="dashboard-card">
+        <h3>💰 Financial Summary</h3>
+        <p>Material aur labour cost, payment aur pending amount ka summary.</p>
+        <a href="{{ financial_url }}">View Summary</a>
+    </div>
+    {% endif %}
+
+    {% if material_url %}
+    <div class="dashboard-card">
+        <h3>🧾 Materials</h3>
+        <p>Purchase status aur supplier payments update karein.</p>
+        <a href="{{ material_url }}">Manage Materials</a>
+    </div>
+    {% endif %}
+
+    {% if labour_url %}
+    <div class="dashboard-card">
+        <h3>👷 Labour</h3>
+        <p>Workers, attendance aur payments manage karein.</p>
+        <a href="{{ labour_url }}">Manage Labour</a>
+    </div>
+    {% endif %}
+
+    {% if customer_payments_url %}
+    <div class="dashboard-card">
+        <h3>💵 Customer Payments</h3>
+        <p>Customer se mila paisa, installments, date aur mode track karein.</p>
+        <a href="{{ customer_payments_url }}">View Payments</a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% if product_url %}
+<a class="dashboard-primary" href="{{ product_url }}">Manage Products &nbsp;→</a>
+{% endif %}
+
+{{ block.super }}
+
+{% endblock %}

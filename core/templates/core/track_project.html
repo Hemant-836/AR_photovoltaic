@@ -1,0 +1,280 @@
+{% extends "core/base.html" %}
+
+{% block title %}Track Your Project | AR PHOTOVOLTAIC{% endblock %}
+
+{% block content %}
+
+<style>
+.tracking-section {
+    max-width: 950px;
+    margin: 55px auto;
+    padding: 20px;
+}
+
+.tracking-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.tracking-heading h1 {
+    font-size: 34px;
+    color: #173b2b;
+    margin-bottom: 10px;
+}
+
+.tracking-heading p {
+    color: #666;
+}
+
+.tracking-search {
+    max-width: 550px;
+    margin: auto;
+    padding: 30px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.tracking-search input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 12px 0;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.tracking-search button,
+.approve-btn {
+    width: 100%;
+    padding: 14px;
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tracking-search button:hover,
+.approve-btn:hover {
+    background: #116638;
+}
+
+.tracking-card {
+    margin-top: 35px;
+    padding: 30px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.tracking-card h2 {
+    color: #173b2b;
+    margin-bottom: 20px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.detail-box {
+    padding: 16px;
+    background: #f5f8f6;
+    border-radius: 9px;
+}
+
+.detail-box small {
+    color: #777;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.detail-box strong {
+    color: #222;
+    font-size: 17px;
+}
+
+.status-box {
+    margin-top: 25px;
+    padding: 22px;
+    background: #eef8f1;
+    border-radius: 10px;
+}
+
+.status-box h3 {
+    margin-top: 0;
+    color: #17683b;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 20px;
+    background: #d8f3e1;
+    color: #17683b;
+    font-weight: bold;
+}
+
+.approve-btn {
+    margin-top: 20px;
+}
+
+@media(max-width: 600px) {
+    .tracking-heading h1 {
+        font-size: 27px;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tracking-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<section class="tracking-section">
+
+    <div class="tracking-heading">
+        <h1>Track Your Solar Project</h1>
+        <p>Welcome to AR PHOTOVOLTAIC Customer Portal</p>
+        <p>Enter your ARP Number to view your quotation and project progress.</p>
+    </div>
+
+    <div class="tracking-search">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label><strong>Enter Your ARP Number</strong></label>
+
+            <input
+                type="text"
+                name="arp_number"
+                placeholder="Example: ARP-A82F91BC"
+                required
+            >
+
+            <button type="submit">Track My Project →</button>
+        </form>
+
+    </div>
+
+    {% if error %}
+        <div class="tracking-card">
+            <p style="color:#c62828; text-align:center;">
+                {{ error }}
+            </p>
+        </div>
+    {% endif %}
+
+    {% if quotation %}
+
+    <div class="tracking-card">
+
+        <h2>Quotation Details</h2>
+
+        <div class="detail-grid">
+
+            <div class="detail-box">
+                <small>ARP Number</small>
+                <strong>{{ quotation.reference }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>Customer Name</small>
+                <strong>{{ quotation.customer_name }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>Registered Mobile</small>
+                <strong>******{{ quotation.phone|slice:"-4:" }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>City</small>
+                <strong>{{ quotation.city|default:"Not Available" }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>Solar System</small>
+                <strong>{{ quotation.get_system_type_display }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>Plant Capacity</small>
+                <strong>{{ quotation.capacity_kw }} KW</strong>
+            </div>
+
+            <div class="detail-box">
+                <small>Project Cost</small>
+                <strong>₹{{ quotation.project_cost|floatformat:0 }}</strong>
+            </div>
+
+            <div class="detail-box">
+               <small>Quotation Valid Upto</small>
+               <strong>{{ valid_until|date:"d F Y" }}</strong>
+            </div>
+
+            {% if quotation.pdf %}
+            <div class="detail-box">
+                <small>Quotation PDF</small>
+                <strong><a href="{% url 'download_quotation_pdf' quotation.reference %}" target="_blank" rel="noopener">Download PDF ↗</a></strong>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <div class="status-box">
+
+            <h3>Quotation Approval</h3>
+
+            <p>
+                Current Status:
+                <span class="status-badge">
+                    {{ quotation.get_approval_status_display }}
+                </span>
+            </p>
+
+            {% if quotation.approval_status == "PENDING" %}
+
+            <form method="POST"
+                  action="{% url 'approve_quotation' quotation.reference %}"
+                  onsubmit="return confirm('Are you sure you want to approve this quotation?');">
+
+                {% csrf_token %}
+                <input type="hidden" name="token" value="{{ approval_token }}">
+
+                <button type="submit" class="approve-btn">
+                    ✓ Approve Quotation
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        <div class="status-box">
+
+            <h3>Project Progress</h3>
+
+            <span class="status-badge">
+                {{ quotation.project_status }}
+            </span>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
