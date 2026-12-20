@@ -102,21 +102,21 @@
             </div>
 
             <div class="project-box" style="border-left:4px solid #198754;">
-                <h3>Ab Tak Diya Hua (Paid)</h3>
+                <h3> Paid Amount </h3>
                 <p style="font-size:20px; font-weight:bold; color:#198754;">
                     ₹ {{ quotation.total_received|floatformat:2 }}
                 </p>
-                <small>{{ quotation.payment_count }} installment(s) me diya</small>
+                <small>In {{ quotation.payment_count }} installment(s) Installments</small>
             </div>
 
             <div class="project-box" style="border-left:4px solid #dc3545;">
-                <h3>Bacha Hua (Balance)</h3>
+                <h3> Remaining (Balance)</h3>
                 <p style="font-size:20px; font-weight:bold; color:#dc3545;">
                     ₹ {{ quotation.balance_amount|floatformat:2 }}
                 </p>
                 <small>
                     {% if quotation.balance_amount > 0 %}
-                        Abhi baaki hai
+                        Remaining amount 
                     {% else %}
                         Payment complete ✅
                     {% endif %}
@@ -134,7 +134,7 @@
 
         <p>
             <a href="{% url 'admin:core_customerpayment_add' %}?quotation={{ quotation.pk }}" class="button">
-                + Naya Payment Add Karein
+                + Add New Payment 
             </a>
         </p>
 
@@ -171,7 +171,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8">Abhi koi payment nahi mila.</td>
+                    <td colspan="8">Till now payment not received .</td>
                 </tr>
                 {% endfor %}
             </tbody>
